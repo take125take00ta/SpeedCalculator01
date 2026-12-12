@@ -76,6 +76,7 @@ input:focus-visible,.modes button:focus-visible,#copy:focus-visible{
 .sec h3{font-size:.95rem;margin:20px 0 8px}
 .chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:.9rem;margin-bottom:4px}
 .chk input{flex:none;width:1.15rem;height:1.15rem;padding:0}
+select{flex:1;font:inherit;font-size:1.1rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .result{white-space:pre-line;background:var(--result);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;font-weight:700;font-variant-numeric:tabular-nums;min-height:3em;overflow-wrap:anywhere}
 </style>
 </head>
@@ -102,6 +103,12 @@ input:focus-visible,.modes button:focus-visible,#copy:focus-visible{
   <div class="field" id="f-n">
     <label for="n">加速率（%）</label>
     <div class="row"><input id="n" type="text" inputmode="decimal" autocomplete="off" placeholder="例：50"><span class="unit">%</span></div>
+  </div>
+  <div class="field" id="bonus">
+    <label for="b10">追加の加速（手入力の加速率に加算）</label>
+    <div class="row"><span>10% ×</span><select id="b10"><option value="0">0個</option><option value="1">1個</option><option value="2">2個</option><option value="3">3個</option><option value="4">4個</option><option value="5">5個</option></select></div>
+    <div class="row" style="margin-top:6px"><span>15% ×</span><select id="b15"><option value="0">0個</option><option value="1">1個</option><option value="2">2個</option><option value="3">3個</option><option value="4">4個</option><option value="5">5個</option></select></div>
+    <p class="note" id="total" style="margin-top:6px"></p>
   </div>
   <div class="field" id="f-r">
     <label for="r">加速後の速度（秒）</label>
@@ -162,6 +169,10 @@ input:focus-visible,.modes button:focus-visible,#copy:focus-visible{
   }
 
   function setMode(m){
+    if(m!==mode){
+      els.t.value=els.n.value=els.r.value="";
+      document.getElementById("b10").value=document.getElementById("b15").value="0";
+    }
     mode=m;
     document.querySelectorAll(".modes button").forEach(function(b){
       b.setAttribute("aria-pressed",b.dataset.mode===m?"true":"false");
@@ -179,12 +190,16 @@ input:focus-visible,.modes button:focus-visible,#copy:focus-visible{
 
   function calc(){
     msg.textContent="";
+    document.getElementById("bonus").hidden=mode!=="r";
+    document.getElementById("total").textContent="";
     var t=parse(els.t.value),n=parse(els.n.value),r=parse(els.r.value),out;
     if(mode==="r"){
       if(isNaN(t)||isNaN(n)){els.r.value="";return;}
       if(t<=0){msg.textContent="元の秒数は0より大きい値にしてください。";els.r.value="";return;}
       if(n<=-100){msg.textContent="加速率は-100%より大きい値にしてください。";els.r.value="";return;}
-      els.r.value=fmt(t/(1+n/100));
+      var add=10*(Number(document.getElementById("b10").value)||0)+15*(Number(document.getElementById("b15").value)||0);
+      document.getElementById("total").textContent="合計の加速率："+fmt(n+add)+"%";
+      els.r.value=fmt(t/(1+(n+add)/100));
     }else if(mode==="t"){
       if(isNaN(r)||isNaN(n)){els.t.value="";return;}
       if(r<=0){msg.textContent="加速後の秒数は0より大きい値にしてください。";els.t.value="";return;}
@@ -198,6 +213,7 @@ input:focus-visible,.modes button:focus-visible,#copy:focus-visible{
   }
 
   ["t","n","r"].forEach(function(k){els[k].addEventListener("input",calc);});
+  ["b10","b15"].forEach(function(i){document.getElementById(i).addEventListener("change",calc);});
   document.querySelectorAll(".modes button").forEach(function(b){
     b.addEventListener("click",function(){setMode(b.dataset.mode);});
   });
