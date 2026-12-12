@@ -78,6 +78,8 @@ input:focus-visible,.modes button:focus-visible,#copy:focus-visible{
 .chk input{flex:none;width:1.15rem;height:1.15rem;padding:0}
 select{flex:1;font:inherit;font-size:1.1rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .result{white-space:pre-line;background:var(--result);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;font-weight:700;font-variant-numeric:tabular-nums;min-height:3em;overflow-wrap:anywhere}
+#total{font-size:1.25rem;font-weight:700}
+#total:empty{display:none}
 </style>
 </head>
 <body>
@@ -108,7 +110,7 @@ select{flex:1;font:inherit;font-size:1.1rem;padding:8px 12px;border:1px solid va
     <label for="b10">追加の加速（手入力の加速率に加算）</label>
     <div class="row"><span>10% ×</span><select id="b10"><option value="0">0個</option><option value="1">1個</option><option value="2">2個</option><option value="3">3個</option><option value="4">4個</option><option value="5">5個</option></select></div>
     <div class="row" style="margin-top:6px"><span>15% ×</span><select id="b15"><option value="0">0個</option><option value="1">1個</option><option value="2">2個</option><option value="3">3個</option><option value="4">4個</option><option value="5">5個</option></select></div>
-    <p class="note" id="total" style="margin-top:6px"></p>
+    <div class="result" id="total" style="margin-top:8px"></div>
   </div>
   <div class="field" id="f-r">
     <label for="r">加速後の速度（秒）</label>
