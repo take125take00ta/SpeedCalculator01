@@ -76,7 +76,7 @@ input:focus-visible,.modes button:focus-visible,#copy:focus-visible{
 .sec h3{font-size:.95rem;margin:20px 0 8px}
 .chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:.9rem;margin-bottom:4px}
 .chk input{flex:none;width:1.15rem;height:1.15rem;padding:0}
-.result{background:var(--result);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;font-weight:700;font-variant-numeric:tabular-nums;min-height:3em;overflow-wrap:anywhere}
+.result{white-space:pre-line;background:var(--result);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;font-weight:700;font-variant-numeric:tabular-nums;min-height:3em;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -119,6 +119,7 @@ input:focus-visible,.modes button:focus-visible,#copy:focus-visible{
       <div class="row"><input id="cd" type="text" inputmode="decimal" autocomplete="off" placeholder="例：3"><span class="unit">秒</span></div></div>
     <div class="field"><label for="cT">経過時間（秒）</label>
       <div class="row"><input id="cT" type="text" inputmode="decimal" autocomplete="off" placeholder="例：15"><span class="unit">秒</span></div></div>
+    <label class="chk"><input type="checkbox" id="cDec">小数点以下も表示する</label>
     <div class="field target"><label for="cOut">発動回数</label>
       <div class="row"><input id="cOut" type="text" readonly inputmode="none"><span class="unit">回</span></div></div>
     <p class="msg" id="msg2" role="status" aria-live="polite"></p>
@@ -128,6 +129,8 @@ input:focus-visible,.modes button:focus-visible,#copy:focus-visible{
       <div class="row"><input id="iN" type="text" inputmode="numeric" autocomplete="off" placeholder="例：6"><span class="unit">回</span></div></div>
     <div class="field"><label for="iT">経過時間（秒）</label>
       <div class="row"><input id="iT" type="text" inputmode="decimal" autocomplete="off" placeholder="例：15"><span class="unit">秒</span></div></div>
+    <div class="field"><label for="iD">元の発動間隔（秒）※加速率を知りたい場合</label>
+      <div class="row"><input id="iD" type="text" inputmode="decimal" autocomplete="off" placeholder="例：3"><span class="unit">秒</span></div></div>
     <div class="result" id="iOut" role="status" aria-live="polite"></div>
     <p class="msg" id="msg3" role="status" aria-live="polite"></p>
     <p class="note">回数が「ちょうどN回」になる間隔の範囲です。範囲の値は小数第4位までの丸め表示です。</p>
@@ -216,7 +219,7 @@ input:focus-visible,.modes button:focus-visible,#copy:focus-visible{
     if(d<=0){msg2.textContent="発動間隔は0より大きい値にしてください。";return;}
     if(T<0){msg2.textContent="経過時間は0以上にしてください。";return;}
     var k=Math.floor(T/d+1e-9);
-    cOut.value=String(first0.checked?k+1:k);
+    cOut.value=document.getElementById("cDec").checked?String(Math.floor(T/d*10000+1e-6)/10000):String(k);
   }
   function calcInterval(){
     msg3.textContent="";iOut.textContent="";
@@ -228,8 +231,22 @@ input:focus-visible,.modes button:focus-visible,#copy:focus-visible{
     if(k===0){iOut.textContent="間隔が "+fmt(T)+"秒 より長ければ、"+N+"回（0秒の1回のみ）";return;}
     iOut.textContent=N+"回になる間隔："+fmt(T/(k+1))+"秒 超 〜 "+fmt(T/k)+"秒 以下";
   }
+  var iD=document.getElementById("iD");
+  function up(x){return Math.ceil(x*10000-1e-6)/10000;}
+  function calcRate(){
+    calcInterval();
+    var N=parse(iN.value),T=parse(iT.value),d=parse(iD.value);
+    if(!iOut.textContent||isNaN(d))return;
+    if(d<=0){msg3.textContent="元の発動間隔は0より大きい値にしてください。";return;}
+    var lo=up((d*N/T-1)*100),hi=up((d*(N+1)/T-1)*100),text;
+    if(hi<=0)text="加速なしでも"+(N+1)+"回以上発動します";
+    else if(lo<=0)text="加速なしで"+N+"回発動します\n（加速率が"+hi+"%以上になると"+(N+1)+"回以上）";
+    else text="必要な加速率："+lo+"%以上\n（"+hi+"%以上になると"+(N+1)+"回以上）";
+    iOut.textContent+="\n"+text;
+  }
   [cd,cT].forEach(function(e){e.addEventListener("input",calcCount);e.addEventListener("change",calcCount);});
-  [iN,iT].forEach(function(e){e.addEventListener("input",calcInterval);e.addEventListener("change",calcInterval);});
+  document.getElementById("cDec").addEventListener("change",calcCount);
+  [iN,iT,iD].forEach(function(e){e.addEventListener("input",calcRate);e.addEventListener("change",calcRate);});
   setMode("r");
 })();
 </script>
