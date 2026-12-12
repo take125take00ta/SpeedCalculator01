@@ -113,7 +113,7 @@ input:focus-visible,.modes button:focus-visible,#copy:focus-visible{
   <p class="note">結果は小数第4位までで丸めています。加速率は-100%以下にはできません（マイナスは減速）。</p>
   <section class="sec">
     <h2>発動回数の計算</h2>
-    <p class="note" style="margin-top:0">1回目は0秒に発動する前提で計算します。</p>
+    <p class="note" style="margin-top:0">1回目は、0秒から発動間隔の秒数が経過した時点で発動する前提で計算します。</p>
 
     <h3>発動間隔から回数を求める</h3>
     <div class="field"><label for="cd">発動間隔（秒）</label>
@@ -209,7 +209,7 @@ input:focus-visible,.modes button:focus-visible,#copy:focus-visible{
     }catch(e){els[mode].select();msg.textContent="選択しました。手動でコピーしてください。";}
   });
 
-  var first0={checked:true},cd=document.getElementById("cd"),cT=document.getElementById("cT"),cOut=document.getElementById("cOut"),iN=document.getElementById("iN"),iT=document.getElementById("iT"),iOut=document.getElementById("iOut"),msg2=document.getElementById("msg2"),msg3=document.getElementById("msg3");
+  var first0={checked:false},cd=document.getElementById("cd"),cT=document.getElementById("cT"),cOut=document.getElementById("cOut"),iN=document.getElementById("iN"),iT=document.getElementById("iT"),iOut=document.getElementById("iOut"),msg2=document.getElementById("msg2"),msg3=document.getElementById("msg3");
   function calcCount(){
     msg2.textContent="";cOut.value="";
     var d=parse(cd.value),T=parse(cT.value);
